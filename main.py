@@ -105,10 +105,10 @@ def best(B,w,L,p,n):
  global N,NB
  if len(L)==1:return L[0]
  if len(TT)>150000:TT.clear()
- NB=2250 if p>200 else 4500 if p>120 else 9000
+ NB=7500 if p>200 else 15000 if p>120 else 30000
  m=[tuple(Q(x[k:k+2]) for k in range(0,len(x),2)) for x in L]
  N=0;bt=m[0];o=sorted(m,key=len,reverse=True)
- for d in range(1,13):
+ for d in range(1,16):
   try:
    bv=-I;cu=None;a=-I
    for v in o:
