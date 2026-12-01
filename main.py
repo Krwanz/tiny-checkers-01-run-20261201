@@ -53,7 +53,7 @@ def F(B,v):
  p=B[v[0]];B[v[0]]=0;c=[]
  for x,y in zip(v,v[1:]):
   if abs(y-x)>6:
-   m=(x+y)//2;c.append((m,B[m]));B[m]=0
+   m=(x+y)//2+((x>>2)&1);c.append((m,B[m]));B[m]=0
  l=v[-1];B[l]=p+1 if (p==1 and l>=28) or (p==3 and l<4) else p
  return (p,c)
 def Z(B,v,u):
@@ -101,23 +101,18 @@ def s(B,d,a,b,w,pl,nc,tt):
   if a>=b:fl=1;break
  TT[k]=(d,o,fl,bm)
  return o
-def C(B,v):
- r=0
- for x,y in zip(v,v[1:]):
-  if abs(y-x)>6:r+=V[B[(x+y)//2]]
- return r
 def best(B,w,L,p,n):
  global N,NB
  if len(L)==1:return L[0]
  if len(TT)>150000:TT.clear()
  NB=2250 if p>200 else 4500 if p>120 else 9000
  m=[tuple(Q(x[k:k+2]) for k in range(0,len(x),2)) for x in L]
- N=0;bt=m[0];o=sorted(m,key=lambda v:-C(B,v))
+ N=0;bt=m[0];o=sorted(m,key=len,reverse=True)
  for d in range(1,13):
   try:
    bv=-I;cu=None;a=-I
    for v in o:
-    u=F(B,v);r=-s(B,d-1,-I,-a,1-w,1,0 if C(B,v) else n+1,p+1);Z(B,v,u)
+    u=F(B,v);r=-s(B,d-1,-I,-a,1-w,1,0 if len(v)>2 else n+1,p+1);Z(B,v,u)
     if r>bv:bv=r;cu=v
     if r>a:a=r
    bt=cu;o=[bt]+[v for v in o if v!=bt]
