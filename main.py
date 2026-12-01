@@ -10,16 +10,16 @@ for s in range(32):
 for s in range(128):
  m=S[s];J[s]=S[m*4+s%4] if m>=0 else -1
 T=(0,[100+x for x in P],[175+x for x in K],[-100-x for x in P[::-1]],[-175-x for x in K[::-1]])
-V=(0,100,175,100,175);D=((0,1),(0,1,2,3),(2,3),(0,1,2,3))
+V=(0,100,175,100,175);D=((0,1),(0,1,2,3),(2,3),(0,1,2,3));FOE=((1,2),(3,4));HH=[0]*1024
 def E(B,w):
  s=sum(T[p][i] for i,p in enumerate(B) if p)
  return s if w<1 else -s
 def Q(n):return (ord(n[1])-49)*4+((ord(n[0])-97)>>1)
 def W(i):return "abcdefgh"[(i&3)*2+((i>>2)&1)]+str((i>>2)+1)
 def R(p):
- w=p.split();return [0 if c=='.' else 'bBwW'.index(c)+1 for c in w[0]],1-(w[1]=='b'),int(w[2])
+ w=p.split();return ['.bBwW'.index(c) for c in w[0]],1-(w[1]=='b'),int(w[2])
 def Y(B,s,p,w,ph,v,o):
- f=(3,4) if w<1 else (1,2);a=False
+ f=FOE[1-w];a=False
  for d in D[p-1]:
   m=S[s*4+d];l=J[s*4+d]
   if m>=0 and B[m] in f and l>=0 and B[l]==0:
@@ -29,7 +29,7 @@ def Y(B,s,p,w,ph,v,o):
    B[l]=0;B[m]=c;B[s]=p
  if not a and len(ph)>1:o.append((v,ph))
 def G(B,w,c=False):
- e=(1,2) if w<1 else (3,4);a=[];m=[]
+ e=FOE[w];a=[];m=[]
  for s in range(32):
   p=B[s]
   if p not in e:continue
@@ -41,7 +41,7 @@ def G(B,w,c=False):
    if x>=0 and B[x]==0:m.append((20 if (p==1 and x>=28) or (p==3 and x<4) else 0,(s,x)))
  return a if a else m
 def H(B,w):
- e=(1,2) if w<1 else (3,4)
+ e=FOE[w]
  for s in range(32):
   p=B[s]
   if p not in e:continue
@@ -88,7 +88,7 @@ def s(B,d,a,b,w,pl,nc,tt):
   if f==2 and v<=a:return v
  m=G(B,w)
  if not m:return -M+pl
- m.sort(reverse=True)
+ m.sort(key=lambda x:(x[0],HH[x[1][0]*32+x[1][-1]]),reverse=True)
  if e:
   y=e[3]
   for i,n in enumerate(m):
@@ -98,14 +98,16 @@ def s(B,d,a,b,w,pl,nc,tt):
   u=F(B,v);r=-s(B,d-1,-b,-a,1-w,pl+1,0 if kk>=100 else nc+1,tt+1);Z(B,v,u)
   if r>o:o=r;bm=v
   if r>a:a=r;fl=0
-  if a>=b:fl=1;break
+  if a>=b:
+   fl=1
+   if kk<100:HH[v[0]*32+v[-1]]+=d*d
+   break
  TT[k]=(d,o,fl,bm)
  return o
 def best(B,w,L,p,n):
  global N,NB
  if len(L)==1:return L[0]
- if len(TT)>150000:TT.clear()
- NB=7500 if p>200 else 15000 if p>120 else 30000
+ NB=11250 if p>200 else 22500 if p>120 else 45000
  m=[tuple(Q(x[k:k+2]) for k in range(0,len(x),2)) for x in L]
  N=0;bt=m[0];o=sorted(m,key=len,reverse=True)
  for d in range(1,16):
@@ -131,3 +133,4 @@ while 1:
   B,w,nc=R(g["position"]);mv=best(B,w,g["legal_moves"],g["plies"],nc);z=post("/move",{"game":g["game"],"move":mv})
   if not z:z=post("/move",{"game":g["game"],"move":g["legal_moves"][0]})
   g=z
+ TT.clear()
